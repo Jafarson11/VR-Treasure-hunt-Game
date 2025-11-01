@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.4.0/dist/aframe-extras.min.js"></script>
+</head>
+<body>
+    <div style="position: fixed; top: 20px; left: 20px; background: rgba(0,0,0,0.9); color: #0F0; padding: 20px; font-family: monospace; font-size: 20px; z-index: 9999; border: 3px solid #0F0;">
+        <div>Current Scale: <span id="scale-display">10</span></div>
+        <div>Position: <span id="pos-display">0, 5, 20</span></div>
+        <button onclick="changeScale(5)" style="margin: 10px; padding: 10px;">Scale 5x</button>
+        <button onclick="changeScale(10)" style="margin: 10px; padding: 10px;">Scale 10x</button>
+        <button onclick="changeScale(15)" style="margin: 10px; padding: 10px;">Scale 15x</button>
+        <button onclick="changeScale(20)" style="margin: 10px; padding: 10px;">Scale 20x</button>
+    </div>
+
+    <a-scene>
+        <a-assets>
+            <a-asset-item id="greek-room" src="assets/models/greek_secret_treasure_room.glb"></a-asset-item>
+        </a-assets>
+
+        <a-light type="ambient" intensity="1"></a-light>
+        <a-light type="directional" position="5 10 5"></a-light>
+
+        <a-entity 
+            id="room"
+            gltf-model="#greek-room" 
+            position="0 0 0"
+            scale="10 10 10">
+        </a-entity>
+
+        <a-entity 
+            id="player" 
+            position="-0.1 -0.3 2.6"
+            movement-controls="speed: 0.5; fly: true">
+            <a-camera look-controls></a-camera>
+        </a-entity>
+
+        <a-sky color="#0a0a0a"></a-sky>
+    </a-scene>
+
+    <script>
+        function changeScale(scale) {
+            const room = document.getElementById('room');
+            const player = document.getElementById('player');
+            
+            room.setAttribute('scale', `${scale} ${scale} ${scale}`);
+            
+            const y = scale / 2;
+            const z = scale * 2;
+            player.setAttribute('position', `0 ${y} ${z}`);
+            
+            document.getElementById('scale-display').textContent = scale;
+            document.getElementById('pos-display').textContent = `0, ${y}, ${z}`;
+            
+            console.log(`Scale: ${scale}x, Position: (0, ${y}, ${z})`);
+        }
+
+        function updatePosition() {
+            const player = document.getElementById('player');
+            const pos = player.getAttribute('position');
+            document.getElementById('pos-display').textContent = `${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}, ${pos.z.toFixed(1)}`;
+            requestAnimationFrame(updatePosition);
+        }
+
+        document.querySelector('a-scene').addEventListener('loaded', () => {
+            updatePosition();
+        });
+    </script>
+</body>
+</html>
